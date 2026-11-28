@@ -24,7 +24,7 @@ jobs:
         run: GOOME_STRICT=1 python -m unittest -v
       - name: tests with numpy and pygame
         run: |
-          python -m pip install -q numpy pygame-ce mypy
+          python -m pip install -q numpy pygame-ce pyglet mypy
           GOOME_STRICT=1 python -m unittest -v tests.test_offscreen tests.test_widgets tests.test_examples tests.test_types
       - name: hello on the test backend
         run: GOOME_BACKEND=test GOOME_TEST_SCRIPT='screen 800x600 1; 2 click 100,100; 4 key hi; end 8' PYTHONPATH=. python examples/hello.py

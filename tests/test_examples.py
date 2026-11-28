@@ -9,6 +9,8 @@ import zlib
 
 from tests.util import HERE, ROOT, compiler
 
+import goome
+
 
 def run(name, script, *args, **env):
     e = dict(os.environ, GOOME_BACKEND="test", GOOME_TEST_SCRIPT=script, PYTHONPATH=ROOT)
@@ -134,6 +136,80 @@ class Examples(unittest.TestCase):
         e.pop("GOOME_BACKEND", None)
         r = subprocess.run([sys.executable, os.path.join(ROOT, "examples", "pygame_embed.py"), "10"], env=e, cwd=ROOT,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr.decode())
+        self.assertIn("ran 10 frames", r.stdout.decode())
+
+    def load_pyglet_example(self):
+        if importlib.util.find_spec("pyglet") is None:
+            self.skipTest("no pyglet, its optional")
+        spec = importlib.util.spec_from_file_location("pyglet_embed", os.path.join(ROOT, "examples", "pyglet_embed.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_pyglet_overlay(self):
+        mod = self.load_pyglet_example()
+        o = mod.Overlay(800, 600)
+        try:
+            for _ in range(3):
+                o.update(60.0)
+            self.assertTrue(o.changed or o.g.frame_dirty() is None)
+            self.assertEqual((o.speed, o.size, o.quit), (1.0, 40, False))
+            o.motion(200, 600 - 133)
+            o.button(200, 600 - 133, mod.mouse.LEFT, True)
+            o.update(60.0)
+            o.button(200, 600 - 133, mod.mouse.LEFT, False)
+            o.update(60.0)
+            self.assertGreater(o.speed, 2.0)
+            self.assertFalse(o.wants_click())
+            o.motion(500, 100)
+            o.update(60.0)
+            self.assertTrue(o.wants_click())
+            o.motion(62, 600 - 257)
+            o.update(60.0)
+            o.button(62, 600 - 257, mod.mouse.LEFT, True)
+            o.update(60.0)
+            o.button(62, 600 - 257, mod.mouse.LEFT, False)
+            o.update(60.0)
+            self.assertTrue(o.quit)
+            self.assertTrue(any(o.pixels))
+        finally:
+            o.close()
+
+    def test_pyglet_input_mapping(self):
+        mod = self.load_pyglet_example()
+        o = mod.Overlay(100, 80)
+        try:
+            o.motion(10, 70)
+            o.button(10, 70, mod.mouse.RIGHT, True)
+            o.scroll(10, 70, 2.0)
+            o.scroll(10, 70, -0.3)
+            o.text("a")
+            o.text("\x03")
+            o.key(mod.key.BACKSPACE, 0)
+            o.key(ord("c"), mod.key.MOD_CTRL)
+            o.key(ord("c"), 0)
+            got = [(e.type, e.x, e.y, e.button, e.dy, e.key, e.mods, e.text) for e in o.g.events(0)]
+        finally:
+            o.close()
+        self.assertEqual(got, [
+            (goome.MOTION, 10, 10, 0, 0, 0, 0, ""),
+            (goome.DOWN, 10, 10, 3, 0, 0, 0, ""),
+            (goome.SCROLL, 10, 10, 0, -2, 0, 0, ""),
+            (goome.SCROLL, 10, 10, 0, 1, 0, 0, ""),
+            (goome.KEY, 0, 0, 0, 0, ord("a"), 0, "a"),
+            (goome.KEY, 0, 0, 0, 0, goome.K_BACKSPACE, 0, ""),
+            (goome.KEY, 0, 0, 0, 0, ord("c"), goome.CTRL, ""),
+        ])
+
+    def test_pyglet(self):
+        self.load_pyglet_example()
+        e = dict(os.environ, PYTHONPATH=ROOT)
+        e.pop("GOOME_BACKEND", None)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "examples", "pyglet_embed.py"), "10"], env=e, cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+        if r.returncode == 3:
+            self.skipTest("no display for pyglet")
         self.assertEqual(r.returncode, 0, r.stderr.decode())
         self.assertIn("ran 10 frames", r.stdout.decode())
 

@@ -544,6 +544,7 @@ A grab stays good until you grab that monitor again. After that touching its pix
 - `examples/anything.py` - the same widgets 4 totally different ways (terminal, soft, game hud, dense) plus every preset and `Theme.make`
 - `examples/offscreen.py` - draws the ui with no window and saves it as a PNG, no Pillow needed
 - `examples/pygame_embed.py` - the ui on top of a pygame game, needs `pip install pygame`
+- `examples/pyglet_embed.py` - the same thing on a pyglet window, needs `pip install pyglet`. Same recipe works for arcade, it sits on pyglet
 - `examples/anim.py` - every ease side by side, a color fade, a springy toggle and a bouncing badge
 - `examples/text.py` - emoji, Arabic and Hebrew in labels and inputs, with buttons to flip the text direction. `python examples/text.py out.ppm [font.ttf]` saves a shot instead
 
