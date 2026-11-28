@@ -374,7 +374,8 @@ Without the helper, <code>goome.open_app("title", 960, 640)</code> gives you a n
 
 <p align="center">
 The pixels are premultiplied ARGB, so in memory that's BGRA bytes. In pygame thats <code>pygame.image.frombuffer(f.pixels.cast("B"), (f.w, f.h), "BGRA")</code> blitted with <code>BLEND_PREMULTIPLIED</code>, or keep one surface on a bytearray and only <code>frame_copy</code> the <code>frame_dirty</code> part into it each frame like <code>examples/pygame_embed.py</code> does. <code>examples/offscreen.py</code> writes a frame to a PNG without any image library.<br>
-numpy and pygame are both optional, goome never needs them.
+numpy and pygame are both optional, goome never needs them.<br>
+The package ships <code>py.typed</code> and <code>.pyi</code> stubs, so mypy, pyright and your editor know what <code>ui.slider</code> and <code>canvas.rect</code> take.
 </p>
 </details>
 
