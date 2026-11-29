@@ -1,5 +1,6 @@
 import array
 import ctypes
+import re
 from collections import namedtuple
 from ctypes import byref, c_char_p, c_double, c_float, c_int, c_uint32
 
@@ -82,9 +83,9 @@ EASE_NAMES = ("smooth", "linear", "out", "in_out", "back", "custom", "in", "spri
 """Easing curve names, in the same order as the EASE_* ids."""
 EASE_SMOOTH, EASE_LINEAR, EASE_OUT, EASE_IN_OUT, EASE_BACK, EASE_CUSTOM, EASE_IN, EASE_SPRING, EASE_BOUNCE = range(9)
 """Easing curves for animations. EASE_CUSTOM calls the function set as `ui.config.ease`."""
-PRESET_NAMES = ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose")
+PRESET_NAMES = ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose", "sky")
 """Theme preset names, in the same order as the PRESET_* ids."""
-PRESET_DARK, PRESET_LIGHT, PRESET_MIDNIGHT, PRESET_PAPER, PRESET_MINT, PRESET_HIGH_CONTRAST, PRESET_ROSE, PRESET_COUNT = range(8)
+PRESET_DARK, PRESET_LIGHT, PRESET_MIDNIGHT, PRESET_PAPER, PRESET_MINT, PRESET_HIGH_CONTRAST, PRESET_ROSE, PRESET_SKY, PRESET_COUNT = range(9)
 """Theme presets for `theme.preset()`. PRESET_COUNT is how many there are."""
 ACT_NAMES = ("copy", "cut", "paste", "undo", "redo", "select_all", "word_left", "word_right", "del_word_left", "del_word_right",
              "doc_start", "doc_end")
@@ -374,7 +375,7 @@ class Theme(object):
 
     @_Either
     def preset(self, name):
-        """Apply a preset by name ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose") or PRESET_* id. Returns the theme."""
+        """Apply a preset by name ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose", "sky") or PRESET_* id. Returns the theme."""
         i = _named(name, PRESET_NAMES, "preset")
         if lib.goome_ui_theme_preset(self._ptr(), int(i)) != OK:
             raise ValueError("preset has to be one of %s (or goome.PRESET_*), not %r" % (", ".join(PRESET_NAMES), name))
@@ -659,6 +660,16 @@ def _floats(values):
     return arr, n, (arr, vals)
 
 
+_NUM_FMT = re.compile(rb"(?:[^%]|%%)*(?:%[-+ #0]*\d*(?:\.\d+)?[eEfFgG](?:[^%]|%%)*)?")
+
+
+def _num_fmt(fmt):
+    raw = _b(fmt)
+    if raw is not None and not _NUM_FMT.fullmatch(raw):
+        raise ValueError("%r isnt a number format, use something like \"%%.2f\"" % (fmt,))
+    return raw
+
+
 def _strs(items):
     bs = [_b(i) for i in items]
     return (c_char_p * max(1, len(bs)))(*bs), len(bs)
@@ -689,6 +700,7 @@ class Ui(object):
         self._pins = []
         self._spent = []
         self._layers = []
+        self._pushed = []
 
     def _h(self):
         if self._u is None:
@@ -715,6 +727,7 @@ class Ui(object):
         self._drop_layers()
         self._pins = []
         lib.goome_ui_free(u)
+        self._drop_pushed()
 
     def __enter__(self):
         return self
@@ -740,6 +753,7 @@ class Ui(object):
         self._used = set()
         self._pins = []
         self._spent = []
+        self._drop_pushed()
         if not p:
             self._canvas = None
             return None
@@ -759,6 +773,15 @@ class Ui(object):
         self._pins = []
         self._spent = []
         self._drop_layers()
+        self._drop_pushed()
+
+    def _drop_pushed(self):
+        fonts, self._pushed = self._pushed, []
+        for f in fonts:
+            f._frames.discard(self)
+            if f._late and not f._frames:
+                f._late = False
+                f.close()
 
     def _drop_layers(self):
         for c in self._layers:
@@ -837,12 +860,14 @@ class Ui(object):
     def image_button(self, id, bmp, w, h):
         """A button with a Bitmap on it, `id` tells it apart from other buttons. Returns True when clicked."""
         r = bool(lib.goome_ui_image_button(self._h(), _b(id), bmp._ref(), w, h))
+        self._spent.append(bmp)
         self.changed = r
         return r
 
     def image(self, bmp, w, h, radius=0):
         """Show a Bitmap at w by h, with optional rounded corners."""
         lib.goome_ui_image(self._h(), bmp._ref(), w, h, radius)
+        self._spent.append(bmp)
 
     def _flag(self, fn, label, value):
         v = c_int(int(bool(value)))
@@ -866,7 +891,7 @@ class Ui(object):
     def slider(self, label, value, lo=0.0, hi=1.0, fmt=None):
         """A float slider from `lo` to `hi`. `fmt` is a printf format for the shown number, like "%.1f". Returns the new value."""
         v = c_double(value)
-        self.changed = bool(lib.goome_ui_slider(self._h(), _b(label), byref(v), lo, hi, _b(fmt)))
+        self.changed = bool(lib.goome_ui_slider(self._h(), _b(label), byref(v), lo, hi, _num_fmt(fmt)))
         return v.value
 
     def slider_int(self, label, value, lo=0, hi=100):
@@ -1144,7 +1169,7 @@ class Ui(object):
     def drag_float(self, label, value, speed=1.0, lo=0.0, hi=0.0, fmt=None):
         """A number you drag left and right to change. `speed` is the change per px, `lo` and `hi` limit it (both 0 means no limit). Returns the new value."""
         v = c_double(value)
-        self.changed = bool(lib.goome_ui_drag_float(self._h(), _b(label), byref(v), speed, lo, hi, _b(fmt)))
+        self.changed = bool(lib.goome_ui_drag_float(self._h(), _b(label), byref(v), speed, lo, hi, _num_fmt(fmt)))
         return v.value
 
     def drag_int(self, label, value, speed=1.0, lo=0, hi=0):
@@ -1156,7 +1181,7 @@ class Ui(object):
     def number(self, label, value, step=1.0, fmt=None):
         """A number box with minus and plus buttons, `step` is how much they add. Returns the new value."""
         v = c_double(value)
-        self.changed = bool(lib.goome_ui_number(self._h(), _b(label), byref(v), step, _b(fmt)))
+        self.changed = bool(lib.goome_ui_number(self._h(), _b(label), byref(v), step, _num_fmt(fmt)))
         return v.value
 
     def _plot(self, fn, label, values, lo, hi, h):
@@ -1260,6 +1285,9 @@ class Ui(object):
         """Change the font until `pop()`. None is the built in one."""
         lib.goome_ui_push_font(self._h(), None if font is None else font._h())
         self._pin(font)
+        if font is not None:
+            font._frames.add(self)
+            self._pushed.append(font)
 
     def push_skin(self, kind, skin):
         """Change a widget skin until `pop()`. `kind` is a SKIN_* id or name, `skin` is (bitmap, border) or (bitmap, l, t, r, b), None removes it."""

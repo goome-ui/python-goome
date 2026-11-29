@@ -250,6 +250,7 @@ PROTOS = {
     "goome_now_ms": (c_long, []),
     "goome_mode": (I, [P]),
     "goome_window_title": (I, [P, S]),
+    "goome_window_icon": (I, [P, POINTER(BitmapS)]),
     "goome_window_size": (I, [P, I, I]),
     "goome_window_pos": (I, [P, PI, PI, I]),
     "goome_window_state": (I, [P, I]),

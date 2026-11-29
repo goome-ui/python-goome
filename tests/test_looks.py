@@ -151,6 +151,17 @@ class Looks(unittest.TestCase):
             self.skipTest("no C compiler")
         self.assertEqual(got, want.splitlines())
 
+    def test_sky_preset(self):
+        self.assertEqual(goome.PRESET_NAMES[goome.PRESET_SKY], "sky")
+        self.assertEqual(goome.PRESET_SKY, goome.PRESET_COUNT - 1)
+        sky = goome.Theme.preset("sky")
+        self.assertEqual(sky.as_dict(), goome.Theme.preset(goome.PRESET_SKY).as_dict())
+        for i, name in enumerate(goome.PRESET_NAMES[:-1]):
+            self.assertNotEqual(sky.as_dict(), goome.Theme.preset(name).as_dict(), name)
+        hashes = dict((k, v.split()[0]) for k, v in (l.split(" ", 1) for l in self.lines) if k.startswith("preset"))
+        sky_hash = hashes["preset%d" % goome.PRESET_SKY]
+        self.assertEqual(sum(h == sky_hash for h in hashes.values()), 1)
+
     def test_typing(self):
         got = dict(l.split(" ", 1) for l in self.lines)
         h = dict((k, v.split()[0]) for k, v in got.items())

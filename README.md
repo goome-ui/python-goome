@@ -123,7 +123,7 @@ Anywhere else pip builds the library from the sdist with your C compiler, a few 
 <h3 align="center">📦 Other Versions</h3>
 
 ```sh
-pip install goome==0.5.6
+pip install goome==0.5.8
 ```
 
 <p align="center">
@@ -374,7 +374,8 @@ Without the helper, <code>goome.open_app("title", 960, 640)</code> gives you a n
 
 <p align="center">
 The pixels are premultiplied ARGB, so in memory that's BGRA bytes. In pygame thats <code>pygame.image.frombuffer(f.pixels.cast("B"), (f.w, f.h), "BGRA")</code> blitted with <code>BLEND_PREMULTIPLIED</code>, or keep one surface on a bytearray and only <code>frame_copy</code> the <code>frame_dirty</code> part into it each frame like <code>examples/pygame_embed.py</code> does. <code>examples/offscreen.py</code> writes a frame to a PNG without any image library.<br>
-numpy and pygame are both optional, goome never needs them.
+numpy and pygame are both optional, goome never needs them.<br>
+The package ships <code>py.typed</code> and <code>.pyi</code> stubs, so mypy, pyright and your editor know what <code>ui.slider</code> and <code>canvas.rect</code> take.
 </p>
 </details>
 
@@ -543,6 +544,7 @@ A grab stays good until you grab that monitor again. After that touching its pix
 - `examples/anything.py` - the same widgets 4 totally different ways (terminal, soft, game hud, dense) plus every preset and `Theme.make`
 - `examples/offscreen.py` - draws the ui with no window and saves it as a PNG, no Pillow needed
 - `examples/pygame_embed.py` - the ui on top of a pygame game, needs `pip install pygame`
+- `examples/pyglet_embed.py` - the same thing on a pyglet window, needs `pip install pyglet`. Same recipe works for arcade, it sits on pyglet
 - `examples/anim.py` - every ease side by side, a color fade, a springy toggle and a bouncing badge
 - `examples/text.py` - emoji, Arabic and Hebrew in labels and inputs, with buttons to flip the text direction. `python examples/text.py out.ppm [font.ttf]` saves a shot instead
 

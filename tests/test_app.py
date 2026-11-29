@@ -99,6 +99,18 @@ class WindowMode(unittest.TestCase):
             self.assertIsNone(g.title)
             with self.assertRaises(goome.NotSupported):
                 g.title = "x"
+            with goome.Bitmap.from_argb([0xFFFF0000] * 16, 4, 4) as icon:
+                with self.assertRaises(goome.NotSupported):
+                    g.set_icon(icon)
+            with self.assertRaises(goome.NotSupported):
+                g.set_icon(None)
+            with goome.Bitmap.from_argb([0xFFFF0000] * 2048, 2048, 1) as wide:
+                with self.assertRaises(goome.BadArg):
+                    g.set_icon(wide)
+            closed = goome.Bitmap.from_argb([0xFFFF0000] * 16, 4, 4)
+            closed.close()
+            with self.assertRaises(goome.GoomeError):
+                g.set_icon(closed)
             with self.assertRaises(goome.NotSupported):
                 g.state
             self.assertIsNone(g.drop_path)

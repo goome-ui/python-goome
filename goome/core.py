@@ -134,8 +134,8 @@ ALT = 0x400
 SUPER = 0x800
 """Modifier bit in `event.mods`: the super / windows / command key."""
 
-VERSION = "0.5.6"
-"""The goome version, like "0.5.6"."""
+VERSION = "0.5.8"
+"""The goome version, like "0.5.8"."""
 
 Rect = namedtuple("Rect", "x y w h")
 """A rectangle in logical coords, `Rect(x, y, w, h)`."""
@@ -673,6 +673,10 @@ class Goome(object):
         """Set the window title."""
         self._check(lib.goome_window_title(self._h(), _b(title)))
 
+    def set_icon(self, bmp):
+        """Set the window icon from a Bitmap, it gets copied. None puts the default back. Raises NotSupported on an overlay or offscreen goome, BadArg for a bitmap bigger than 1024 px a side."""
+        self._check(lib.goome_window_icon(self._h(), None if bmp is None else bmp._ref()))
+
     title = property(lambda self: self.monitors()[0].name if self.mode != MODE_OVERLAY else None, set_title, doc="Window title. Setting it is the same as set_title().")
 
     @property
@@ -684,6 +688,7 @@ class Goome(object):
     @size.setter
     def size(self, wh):
         self._check(lib.goome_window_size(self._h(), int(wh[0]), int(wh[1])))
+        self._began += 1
 
     def resize(self, w, h, scale=0.0):
         """Resize an offscreen surface (with a new `scale` if you want) or a window. Size is in logical px."""
@@ -691,6 +696,7 @@ class Goome(object):
             self._check(lib.goome_resize(self._h(), int(w), int(h), float(scale)))
         else:
             self._check(lib.goome_window_size(self._h(), int(w), int(h)))
+        self._began += 1
 
     @property
     def pos(self):
