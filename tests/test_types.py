@@ -73,6 +73,8 @@ class Types(unittest.TestCase):
         self.assertEqual(out.count("error:"), 3, out)
 
     def test_stubs_match_runtime(self):
+        if sys.version_info < (3, 9):
+            self.skipTest("the stubtest that runs on 3.8 flags star imports in the stubs")
         r = subprocess.run([sys.executable, "-m", "mypy.stubtest", "goome", "--ignore-missing-stub"], env=dict(os.environ, PYTHONPATH=ROOT), cwd=ROOT,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout.decode() + r.stderr.decode())

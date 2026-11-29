@@ -150,6 +150,7 @@ class Examples(unittest.TestCase):
     def test_pyglet_overlay(self):
         mod = self.load_pyglet_example()
         o = mod.Overlay(800, 600)
+        o.ui.theme.update(font=None, anim_ms=0)
         try:
             for _ in range(3):
                 o.update(60.0)
