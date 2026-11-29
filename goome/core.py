@@ -134,8 +134,8 @@ ALT = 0x400
 SUPER = 0x800
 """Modifier bit in `event.mods`: the super / windows / command key."""
 
-VERSION = "0.5.6"
-"""The goome version, like "0.5.6"."""
+VERSION = "0.5.8"
+"""The goome version, like "0.5.8"."""
 
 Rect = namedtuple("Rect", "x y w h")
 """A rectangle in logical coords, `Rect(x, y, w, h)`."""
@@ -672,6 +672,10 @@ class Goome(object):
     def set_title(self, title):
         """Set the window title."""
         self._check(lib.goome_window_title(self._h(), _b(title)))
+
+    def set_icon(self, bmp):
+        """Set the window icon from a Bitmap, it gets copied. None puts the default back. Raises NotSupported on an overlay or offscreen goome, BadArg for a bitmap bigger than 1024 px a side."""
+        self._check(lib.goome_window_icon(self._h(), None if bmp is None else bmp._ref()))
 
     title = property(lambda self: self.monitors()[0].name if self.mode != MODE_OVERLAY else None, set_title, doc="Window title. Setting it is the same as set_title().")
 

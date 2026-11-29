@@ -83,9 +83,9 @@ EASE_NAMES = ("smooth", "linear", "out", "in_out", "back", "custom", "in", "spri
 """Easing curve names, in the same order as the EASE_* ids."""
 EASE_SMOOTH, EASE_LINEAR, EASE_OUT, EASE_IN_OUT, EASE_BACK, EASE_CUSTOM, EASE_IN, EASE_SPRING, EASE_BOUNCE = range(9)
 """Easing curves for animations. EASE_CUSTOM calls the function set as `ui.config.ease`."""
-PRESET_NAMES = ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose")
+PRESET_NAMES = ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose", "sky")
 """Theme preset names, in the same order as the PRESET_* ids."""
-PRESET_DARK, PRESET_LIGHT, PRESET_MIDNIGHT, PRESET_PAPER, PRESET_MINT, PRESET_HIGH_CONTRAST, PRESET_ROSE, PRESET_COUNT = range(8)
+PRESET_DARK, PRESET_LIGHT, PRESET_MIDNIGHT, PRESET_PAPER, PRESET_MINT, PRESET_HIGH_CONTRAST, PRESET_ROSE, PRESET_SKY, PRESET_COUNT = range(9)
 """Theme presets for `theme.preset()`. PRESET_COUNT is how many there are."""
 ACT_NAMES = ("copy", "cut", "paste", "undo", "redo", "select_all", "word_left", "word_right", "del_word_left", "del_word_right",
              "doc_start", "doc_end")
@@ -375,7 +375,7 @@ class Theme(object):
 
     @_Either
     def preset(self, name):
-        """Apply a preset by name ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose") or PRESET_* id. Returns the theme."""
+        """Apply a preset by name ("dark", "light", "midnight", "paper", "mint", "high_contrast", "rose", "sky") or PRESET_* id. Returns the theme."""
         i = _named(name, PRESET_NAMES, "preset")
         if lib.goome_ui_theme_preset(self._ptr(), int(i)) != OK:
             raise ValueError("preset has to be one of %s (or goome.PRESET_*), not %r" % (", ".join(PRESET_NAMES), name))

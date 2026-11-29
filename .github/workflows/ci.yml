@@ -20,6 +20,8 @@ jobs:
       - name: glibc 2.34
         run: |
           if objdump -T goome/_native/libgoome.so | grep -E 'GLIBC_2\.(3[5-9]|[4-9][0-9])\b'; then echo "needs a newer glibc"; exit 1; fi
+      - name: mypy
+        run: python -m pip install -q mypy
       - name: tests
         run: GOOME_STRICT=1 python -m unittest -v
       - name: tests with numpy and pygame
@@ -70,6 +72,8 @@ jobs:
           python-version: "3.8"
       - name: native lib
         run: ./build.sh
+      - name: mypy
+        run: python -m pip install -q mypy
       - name: tests
         run: GOOME_STRICT=1 python -m unittest -v
 
@@ -83,6 +87,8 @@ jobs:
       - name: native lib, mingw
         shell: bash
         run: CC=gcc WERROR=1 ./build.sh
+      - name: mypy
+        run: python -m pip install -q mypy
       - name: tests
         shell: bash
         run: CC=gcc GOOME_STRICT=1 python -m unittest -v
@@ -124,6 +130,8 @@ jobs:
           python-version: "3.13"
       - name: native lib
         run: WERROR=1 ./build.sh
+      - name: mypy
+        run: python -m pip install -q mypy
       - name: tests
         run: GOOME_STRICT=1 python -m unittest -v
       - name: hello on the test backend

@@ -5,7 +5,7 @@ import goome
 RETRO, SOFT, HUD, DENSE, NLOOK = range(5)
 TABS = ["Play", "Stats", "Gear"]
 MODES = ["Story", "Arena", "Sandbox"]
-STARTS = ["theme_make", "Dark", "Light", "Midnight", "Paper", "Mint", "High contrast", "Rose"]
+STARTS = ["theme_make", "Dark", "Light", "Midnight", "Paper", "Mint", "High contrast", "Rose", "Sky"]
 CODE = ["t = ui.theme.copy()", "t.make(0xFF8B5CF6, dark=True, radius=12)", "ui.push_theme(t)"]
 NAMES = ["guest_01", "Mia", "NOVA-7", "render_pass_b"]
 

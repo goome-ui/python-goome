@@ -1,7 +1,7 @@
 from types import TracebackType
 from typing import Any, Callable, Dict, FrozenSet, Iterator, List, NamedTuple, Optional, Sequence, Tuple, Type, Union
 
-from .draw import Canvas
+from .draw import Bitmap, Canvas
 from .ui import Ui
 
 AUTO: int
@@ -233,6 +233,7 @@ class Goome:
     @property
     def mode(self) -> int: ...
     def set_title(self, title: str) -> None: ...
+    def set_icon(self, bmp: Optional[Bitmap]) -> None: ...
     @property
     def title(self) -> Optional[str]: ...
     @title.setter
